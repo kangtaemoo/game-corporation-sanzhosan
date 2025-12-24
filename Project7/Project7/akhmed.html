@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kill the Akhmed!</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ffcccc, #ffe6e6);
+        }
+
+        #game-area {
+           position: relative;
+           width: 90vw; /* ограничиваем ширину */
+           height: 70vh; /* ограничиваем высоту */
+           border: 5px solid #333; /* границы игрового поля */
+           border-radius: 15px;
+           background-color: #cceeff;
+           overflow: hidden; /* фото не выходит за границы */
+           margin-top: 20px; /* отступ от верха */
+        }
+
+        #photo {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            cursor: pointer;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+
+        #scoreboard, #coins {
+            position: absolute;
+            top: 10px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: bold;
+            color: #fff;
+            background-color: rgba(0,0,0,0.5);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        #scoreboard {
+            left: 10px;
+            font-size: 24px;
+        }
+
+        #coins {
+            right: 10px;
+            font-size: 20px;
+        }
+
+        #shop {
+            margin: 10px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .skin {
+            width: 100px;
+            height: 100px;
+            cursor: pointer;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+            .skin:hover {
+                transform: scale(1.1);
+            }
+
+        .bought {
+            border: 3px solid gold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-area">
+        <div id="scoreboard">Score: 0</div>
+        <div id="coins">Coins: 50</div>
+        <img src="C:\Users\sunbl\source\repos\Project7\Project7\images\akhmed.jpeg" id="photo" alt="akhmed mogger">
+    </div>
+
+    <div id="shop">
+        <div class="skin" data-price="0" data-src="C:\Users\sunbl\source\repos\Project7\Project7\images\akhmed.jpeg">Default</div>
+        <div class="skin" data-price="20" data-src="C:\Users\sunbl\source\repos\Project7\Project7\images\akhmedpororo.jpeg">Akhmed Pororo</div>
+        <div class="skin" data-price="30" data-src="C:\Users\sunbl\source\repos\Project7\Project7\images\akhmedsigma.jpeg">Akhmed Sigma</div>
+    </div>
+
+    <script>
+        const photo = document.getElementById('photo');
+        const gameArea = document.getElementById('game-area');
+        const scoreboard = document.getElementById('scoreboard');
+        const coinsDisplay = document.getElementById('coins');
+        const shopItems = document.querySelectorAll('.skin');
+
+        let score = 0;
+        let coins = parseInt(localStorage.getItem('coins')) || 50;
+        let boughtSkins = JSON.parse(localStorage.getItem('boughtSkins')) || ['images/myphoto.jpg'];
+        let currentSkin = localStorage.getItem('currentSkin') || 'images/myphoto.jpg';
+
+        photo.src = currentSkin;
+        coinsDisplay.textContent = 'Coins: ' + coins;
+
+        // Двигаем фото
+        function movePhoto() {
+        const maxX = gameArea.clientWidth - photo.clientWidth;
+        const maxY = gameArea.clientHeight - photo.clientHeight;
+        const randomX = Math.floor(Math.random() * maxX);
+        const randomY = Math.floor(Math.random() * maxY);
+        photo.style.left = randomX + 'px';
+        photo.style.top = randomY + 'px';
+        }
+
+        setInterval(movePhoto, 700);
+
+        // Клик по фото
+        photo.addEventListener('click', () => {
+        score++;
+        coins++;
+        scoreboard.textContent = 'Score: ' + score;
+        coinsDisplay.textContent = 'Coins: ' + coins;
+        localStorage.setItem('coins', coins);
+        movePhoto();
+        });
+
+        // Обновляем магазин
+        function updateShop() {
+        shopItems.forEach(item => {
+        const src = item.dataset.src;
+        if (boughtSkins.includes(src)) {
+        item.classList.add('bought');
+        item.textContent = 'Select';
+        } else {
+        item.classList.remove('bought');
+        item.textContent = `Buy (${item.dataset.price})`;
+        }
+        });
+        }
+
+        updateShop();
+
+        // Покупка или выбор скина
+        shopItems.forEach(item => {
+        item.addEventListener('click', () => {
+        const price = parseInt(item.dataset.price);
+        const src = item.dataset.src;
+        if (boughtSkins.includes(src)) {
+        // Выбираем скин
+        currentSkin = src;
+        photo.src = currentSkin;
+        localStorage.setItem('currentSkin', currentSkin);
+        } else {
+        // Покупаем скин
+        if (coins >= price) {
+        coins -= price;
+        boughtSkins.push(src);
+        localStorage.setItem('coins', coins);
+        localStorage.setItem('boughtSkins', JSON.stringify(boughtSkins));
+        currentSkin = src;
+        photo.src = currentSkin;
+        localStorage.setItem('currentSkin', currentSkin);
+        } else {
+        alert("Not enough coins!");
+        }
+        }
+        coinsDisplay.textContent = 'Coins: ' + coins;
+        updateShop();
+        });
+        });
+
+    </script>
+</body>
+</html>
